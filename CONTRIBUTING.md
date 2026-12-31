@@ -97,7 +97,7 @@ git push origin main --tags
    - 由 `git-cliff` 提取语义化提交记录自动生成发布说明；
    - 自动打包离线产物 `mcp-server-nacos-${version}-bundle.tar.gz` 与 npm 离线包 `atengk-mcp-server-nacos-${version}.tgz`；
    - 自动生成防篡改安全校验清单 `checksums.txt`（包含各包 SHA-256 哈希）并挂载至 GitHub Release 资产附件；
-3. **分发至 npm 官方中心仓库**：自动通过 `NPM_TOKEN` 将包发布至 npm 官方仓库（`@atengk/mcp-server-nacos`）；
+3. **分发至 npm 官方中心仓库**：通过 [npm Trusted Publishing (OIDC)](https://docs.npmjs.com/trusted-publishers) 无密钥自动发布至 npm 官方仓库（`@atengk/mcp-server-nacos`）；
 4. **多架构 Docker 镜像构建并推送 (GHCR)**：
    - 自动通过 Docker Buildx 构建兼容 `linux/amd64` 与 `linux/arm64` 的多架构容器镜像；
    - 自动推送到 GitHub Container Registry (`ghcr.io/atengk/mcp-server-nacos`)，非预发布版本自动标记为 `latest`。
@@ -106,6 +106,6 @@ git push origin main --tags
 
 如需发布至 npm 与 Docker 仓库，需在仓库的 **Settings -> Secrets and variables -> Actions** 中配置对应凭据：
 
-- **npm**: 在 GitHub Secrets 中配置 `NPM_TOKEN`（需具备 `@atengk` Scope 发布权限的 npm Access Token）；
+- **npm**: 已切换至 [npm Trusted Publishing (OIDC)](https://docs.npmjs.com/trusted-publishers) 无密钥发布（`release.yml` 不再需要 `NPM_TOKEN` Secret）；
 - **Docker 镜像 (GHCR)**: 默认直接使用 GitHub Actions 系统内置的 `GITHUB_TOKEN`，具备 Packages 写入权限，**无需额外配置 Secret**。
 

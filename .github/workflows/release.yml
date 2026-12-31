@@ -91,11 +91,10 @@ jobs:
       - name: 安装 pnpm
         uses: pnpm/action-setup@v4
 
-      - name: 设置 Node.js
+      - name: 设置 Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          registry-url: 'https://registry.npmjs.org'
+          node-version: 24
           cache: 'pnpm'
 
       - name: 安装依赖与编译构建
@@ -103,17 +102,10 @@ jobs:
           pnpm install --frozen-lockfile || pnpm install
           pnpm run build
 
-      - name: 检查 npm 发布凭据
-        if: env.NODE_AUTH_TOKEN == ''
-        run: echo "::warning::未在 GitHub Secrets 中配置 NPM_TOKEN 密钥，跳过发布至 npm 官方仓库。"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: 发布至 npm 官方仓库
-        if: env.NODE_AUTH_TOKEN != ''
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: 发布至 npm 官方仓库 (OIDC Trusted Publishing)
+        run: |
+          echo "node=$(node -v) npm=$(npm -v) pnpm=$(pnpm -v)"
+          npm publish --access public
 
   publish-docker:
     name: 构建并推送 Docker 镜像 (GHCR)
